@@ -2,24 +2,23 @@ package com.example.foodguru.features.home
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.foodguru.FoodguruApplication
 import com.example.foodguru.data.repository.RecipeRepository
+import com.example.foodguru.navigation.Home
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 
-private const val TAG: String = "ViewModel"
+private const val TAG: String = "HomeViewModel"
 
 
-class HomeViewModel(
+@HiltViewModel
+class HomeViewModel @Inject constructor (
     private val recipeRepository: RecipeRepository
 ) : ViewModel() {
     private val _uiState: MutableStateFlow<HomeUiState> =
@@ -30,34 +29,36 @@ class HomeViewModel(
 
     init {
         Log.d(TAG, "ViewModel init - this@HomeViewModel = $this")
-        getRecipeOfTheDay()
+
+        viewModelScope.launch {
+            try {
+                recipeRepository.refreshRecipesIfEmpty()
+                getRecipeOfTheDay()
+            } catch (e: Exception) {
+                _uiState.update {
+                    HomeUiState.Error(e.message)
+                }
+            }
+        }
     }
 
     override fun onCleared() {
-        Log.d(TAG, "ViewModel onCleared - this@HomeViewModel = $this")
         super.onCleared()
+        Log.d(TAG, "ViewModel onCleared - this@HomeViewModel = $this")
     }
 
-    companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val recipeRepository = (this[APPLICATION_KEY] as FoodguruApplication).recipeRepository
-                HomeViewModel(
-                    recipeRepository = recipeRepository
-                )
-            }
-        }
-    }
-
-    private fun getRecipeOfTheDay() {
-        viewModelScope.launch {
-            _uiState.update { HomeUiState.Loading }
-            try {
-                val recipe = recipeRepository.getRecipeOfTheDay()
+    suspend fun getRecipeOfTheDay() {
+        _uiState.update { HomeUiState.Loading }
+        try {
+            val recipe = recipeRepository.getRecipeOfTheDay()
+            if (recipe == null) {
+                _uiState.update { HomeUiState.Empty(message = "No recipe found") }
+            } else {
                 _uiState.update { HomeUiState.Success(recipeOfTheDay = recipe) }
-            } catch (e: Exception) {
-                _uiState.update { HomeUiState.Error(message = e.message) }
             }
+        } catch (e: Exception) {
+            _uiState.update { HomeUiState.Error(message = e.message) }
         }
+
     }
 }

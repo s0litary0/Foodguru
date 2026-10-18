@@ -8,17 +8,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.foodguru.data.remote.models.NetworkRecipe
 import com.example.foodguru.core.designsystem.components.AppSearchBar
 import com.example.foodguru.core.designsystem.components.ScreenLayout
 import com.example.foodguru.features.search.components.RecipeList
 import com.example.foodguru.features.search.components.SearchTagsFilter
 import com.example.foodguru.core.designsystem.theme.FoodguruTheme
+import com.example.foodguru.data.model.Recipe
 
 
 @Composable
 fun SearchScreen(
-    recipes: List<NetworkRecipe>,
+    recipes: List<Recipe>,
     tags: List<Tag>,
     selectedTags: List<Tag>,
     toggleTag: (Tag) -> Unit,
@@ -68,11 +68,11 @@ fun SearchScreenPreview() {
                 recipes = emptyList(),
                 tags = emptyList(),
                 selectedTags = emptyList(),
-                toggleTag = {  },
-                onRecipeClick = {   },
+                toggleTag = { },
+                onRecipeClick = { },
                 textFieldState = TextFieldState(),
                 searchResults = emptyList(),
-                onSearch = {  },
+                onSearch = { },
                 onRetry = { }
             )
         }

@@ -28,10 +28,13 @@ import com.example.foodguru.navigation.FoodguruNavHost
 import com.example.foodguru.navigation.SingleRecipe
 import com.example.foodguru.navigation.navigateSingleTopTo
 import com.example.foodguru.core.designsystem.theme.FoodguruTheme
+import dagger.hilt.android.AndroidEntryPoint
 
 
 private const val TAG = "MyActivity"
 
+
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

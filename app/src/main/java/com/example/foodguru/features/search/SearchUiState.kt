@@ -1,10 +1,11 @@
 package com.example.foodguru.features.search
 
-import com.example.foodguru.data.remote.models.NetworkRecipe
+import com.example.foodguru.data.model.Recipe
+
 
 sealed class SearchUiState {
     data class Success(
-        val recipes: List<NetworkRecipe>,
+        val recipes: List<Recipe>,
         val tags: List<Tag>,
         val selectedTags: List<Tag>,
         val searchResults: List<String>

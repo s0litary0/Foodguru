@@ -16,12 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.foodguru.R
-import com.example.foodguru.data.remote.models.NetworkRecipe
+import com.example.foodguru.data.model.Recipe
 
 
 @Composable
 fun RecipeList(
-    recipes: List<NetworkRecipe>,
+    recipes: List<Recipe>,
     onRecipeClick: (Long) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier

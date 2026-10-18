@@ -4,52 +4,74 @@ import android.util.Log
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.foodguru.FoodguruApplication
+import com.example.foodguru.data.model.Recipe
 import com.example.foodguru.data.repository.RecipeRepository
-import com.example.foodguru.data.remote.models.NetworkRecipe
-import kotlinx.coroutines.CancellationException
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
 
-private const val TAG: String = "ViewModel"
+private const val TAG: String = "SearchViewModel"
 
 
-class SearchViewModel(
+private data class SearchInputs(
+    val recipes: List<Recipe>,
+    val tags: List<Tag>
+)
+
+
+@HiltViewModel
+class SearchViewModel @Inject constructor (
     private val recipeRepository: RecipeRepository
 ) : ViewModel() {
     val textFieldState = TextFieldState()
-    private val _recipes = MutableStateFlow<List<NetworkRecipe>>(emptyList())
-    private val _tags = MutableStateFlow<List<Tag>>(emptyList())
-    private val _selectedTags = MutableStateFlow<List<Tag>>(emptyList())
-    private val _isLoaded = MutableStateFlow<Boolean>(false)
-    private val _loadError = MutableStateFlow<String?>(null)
-    private val _uiState = MutableStateFlow<SearchUiState>(SearchUiState.Loading)
-    val uiState = _uiState.asStateFlow()
+    private val selectedTags = MutableStateFlow<List<Tag>>(emptyList())
+    private val retryTrigger = MutableStateFlow(0)
+    private val isRetrying = MutableStateFlow(false)
 
     @OptIn(FlowPreview::class)
-    private val _debouncedQuery = snapshotFlow { textFieldState.text.toString().trim() }
+    private val debouncedQuery = snapshotFlow { textFieldState.text.toString().trim() }
         .debounce(300.milliseconds)
         .distinctUntilChanged()
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val searchInputs = retryTrigger.flatMapLatest {
+        recipeRepository.observeAllRecipes()
+            .map { recipes ->
+                SearchInputs(
+                    recipes = recipes,
+                    tags = recipes
+                        .flatMap { it.tags }
+                        .distinct()
+                        .map(::Tag)
+                )
+            }
+            .onStart {
+                isRetrying.value = true
+            }
+            .onEach {
+                isRetrying.value = false
+            }
+    }
     init {
         Log.d(TAG, "ViewModel init - this@SearchViewModel = $this")
-        getRecipesAndTags()
-        observeSearch()
     }
 
     override fun onCleared() {
@@ -57,91 +79,46 @@ class SearchViewModel(
         super.onCleared()
     }
 
-    companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val recipeRepository = (this[APPLICATION_KEY] as FoodguruApplication).recipeRepository
-                SearchViewModel(
-                    recipeRepository = recipeRepository
-                )
+    val uiState: StateFlow<SearchUiState> = combine(
+        searchInputs,
+        debouncedQuery,
+        selectedTags
+    ) { inputs, query, selectedTags ->
+        val filteredRecipes = inputs.recipes.filter { recipe ->
+
+            if (isRetrying.value) {
+                return@combine SearchUiState.Loading
             }
+
+            val matchesQuery =
+                query.isEmpty() ||
+                        recipe.name.contains(query, ignoreCase = true)
+
+            val matchesTags =
+                selectedTags.all { tag ->
+                    tag.label in recipe.tags
+                }
+
+            matchesQuery && matchesTags
         }
+        SearchUiState.Success(
+            recipes = filteredRecipes,
+            tags = inputs.tags,
+            selectedTags = selectedTags,
+            searchResults = filteredRecipes.map { it.name }
+        ) as SearchUiState
     }
-
-    private fun getRecipesAndTags() {
-        viewModelScope.launch {
-            _isLoaded.value = false
-            _loadError.value = null
-            _uiState.value = SearchUiState.Loading
-
-            try {
-                coroutineScope {
-                    val recipesDeferred = async {
-                        recipeRepository.getRecipes()
-                    }
-                    val tagsDeferred = async {
-                        recipeRepository.getTags()
-                    }
-
-                    val recipes = recipesDeferred.await()
-                    val tags = tagsDeferred.await()
-
-                    _recipes.value = recipes
-                    _tags.value = tags
-                    _isLoaded.value = true
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _loadError.value = e.message ?: "Failed to load recipes"
-            }
+        .catch {
+            emit(SearchUiState.Error("Failed to load recipes"))
         }
-    }
-
-
-    private fun observeSearch() {
-        viewModelScope.launch {
-            combine(
-                _recipes,
-                _debouncedQuery,
-                _selectedTags,
-                _isLoaded,
-                _loadError
-            ) { recipes, query, selectedTags, isLoaded, loadError ->
-
-                if (loadError != null) {
-                    return@combine SearchUiState.Error(loadError)
-                }
-
-                if (!isLoaded) {
-                    return@combine SearchUiState.Loading
-                }
-
-                val filteredRecipes = recipes.filter { recipe ->
-                    val matchesQuery =
-                        query.isEmpty() || recipe.name.contains(query, ignoreCase = true)
-
-                    val matchesTags =
-                        selectedTags.isEmpty() ||
-                                selectedTags.all { tag -> tag.label in recipe.tags }
-
-                    matchesQuery && matchesTags
-                }
-
-                SearchUiState.Success(
-                    recipes = filteredRecipes,
-                    tags = _tags.value,
-                    selectedTags = selectedTags,
-                    searchResults = filteredRecipes.map { it.name }
-                )
-            }.collect { state ->
-                _uiState.value = state
-            }
-        }
-    }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000.milliseconds),
+            initialValue = SearchUiState.Loading
+        )
 
     fun toggleTag(tag: Tag) {
-       _selectedTags.update { selected ->
+       selectedTags.update { selected ->
            if (tag in selected) selected - tag else selected + tag
        }
     }
@@ -154,6 +131,7 @@ class SearchViewModel(
     }
 
     fun retry() {
-        getRecipesAndTags()
+        Log.d(TAG, "Retry clicked: retryTrigger=${retryTrigger.value}")
+        retryTrigger.update { it + 1 }
     }
 }

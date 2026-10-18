@@ -4,8 +4,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.foodguru.core.designsystem.components.AppLoader
 import com.example.foodguru.core.designsystem.components.ScreenLayout
 
@@ -13,7 +13,7 @@ import com.example.foodguru.core.designsystem.components.ScreenLayout
 @Composable
 fun RecipeDetailsRoute(
     modifier: Modifier = Modifier,
-    viewModel : RecipeDetailsViewModel = viewModel(factory = RecipeDetailsViewModel.Factory),
+    viewModel : RecipeDetailsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

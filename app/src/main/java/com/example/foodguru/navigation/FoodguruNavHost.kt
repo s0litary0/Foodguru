@@ -1,5 +1,9 @@
 package com.example.foodguru.navigation
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -19,6 +23,26 @@ fun FoodguruNavHost(
         navController = navController,
         startDestination = Home.route,
         modifier = modifier,
+        enterTransition = {
+            slideInHorizontally(
+                initialOffsetX = { it }
+            ) + fadeIn()
+        },
+        exitTransition = {
+            slideOutHorizontally(
+                targetOffsetX = { -it }
+            ) + fadeOut()
+        },
+        popEnterTransition = {
+            slideInHorizontally(
+                initialOffsetX = { -it }
+            ) + fadeIn()
+        },
+        popExitTransition = {
+            slideOutHorizontally(
+                targetOffsetX = { it }
+            ) + fadeOut()
+        }
     ) {
         composable(route = Home.route) {
             HomeRoute(
@@ -43,9 +67,7 @@ fun FoodguruNavHost(
         composable(
             route = SingleRecipe.routeWithArgs,
             arguments = SingleRecipe.arguments
-        ) { navBackStackEntry ->
-            val recipeId =
-                navBackStackEntry.arguments?.getLong(SingleRecipe.recipeIdArg)
+        ) {
             RecipeDetailsRoute()
         }
     }

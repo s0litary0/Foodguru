@@ -8,7 +8,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
-import com.example.foodguru.data.remote.models.NetworkRecipe
+import com.example.foodguru.data.model.Recipe
 import com.example.foodguru.features.details.components.RecipeHeader
 import com.example.foodguru.features.details.components.RecipeIngredients
 import com.example.foodguru.features.details.components.RecipeInstructions
@@ -19,7 +19,7 @@ import com.example.foodguru.features.details.components.RecipeSave
 @Composable
 fun RecipeDetailsScreen(
     onSaveClick: () -> Unit,
-    recipe: NetworkRecipe,
+    recipe: Recipe,
     modifier: Modifier = Modifier
 ) {
     Column(

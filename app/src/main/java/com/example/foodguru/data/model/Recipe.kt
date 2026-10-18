@@ -1,5 +1,7 @@
 package com.example.foodguru.data.model
 
+import com.example.foodguru.core.database.entities.RecipeEntity
+
 data class Recipe(
     val id: Long,
     val name: String,
@@ -19,3 +21,21 @@ data class Recipe(
     val mealType: List<String>,
 )
 
+fun Recipe.asEntity(): RecipeEntity = RecipeEntity(
+    id,
+    name,
+    ingredients,
+    instructions,
+    prepTimeMinutes,
+    cookTimeMinutes,
+    servings,
+    difficulty,
+    cuisine,
+    caloriesPerServing,
+    tags,
+    userId,
+    image,
+    rating,
+    reviewCount,
+    mealType
+)

@@ -2,10 +2,8 @@ package com.example.foodguru
 
 import android.app.Application
 import com.example.foodguru.data.repository.RecipeRepository
+import dagger.hilt.android.HiltAndroidApp
 
-class FoodguruApplication : Application() {
 
-    val recipeRepository: RecipeRepository by lazy {
-        RecipeRepository()
-    }
-}
+@HiltAndroidApp
+class FoodguruApplication : Application()
