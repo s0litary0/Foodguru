@@ -1,0 +1,30 @@
+package com.example.foodguru.core.database.dao
+
+import androidx.room3.Dao
+import androidx.room3.Delete
+import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
+import androidx.room3.Query
+import androidx.room3.Update
+import com.example.foodguru.core.database.entities.RecipeEntity
+import kotlinx.coroutines.flow.Flow
+
+
+@Dao
+interface RecipeDao {
+
+    @Query("SELECT * FROM recipes")
+    fun observeAllRecipes(): Flow<List<RecipeEntity>>
+
+    @Query("SELECT * FROM recipes WHERE difficulty = :difficulty")
+    fun observeRecipesByDifficulty(difficulty: String): Flow<List<RecipeEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllRecipes(recipes: List<RecipeEntity>)
+
+    @Delete
+    suspend fun deleteRecipe(recipe: RecipeEntity): Int
+
+    @Update(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun updateRecipe(recipe: RecipeEntity): Int
+}

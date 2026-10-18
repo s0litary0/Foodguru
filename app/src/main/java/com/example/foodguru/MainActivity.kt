@@ -16,15 +16,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.foodguru.ui.components.AppLayout
-import com.example.foodguru.ui.components.BackTopAppBar
-import com.example.foodguru.ui.components.HomeNavScreen
-import com.example.foodguru.ui.components.MyRecipesNavScreen
-import com.example.foodguru.ui.components.ProfileNavScreen
-import com.example.foodguru.ui.components.SearchNavScreen
-import com.example.foodguru.ui.components.TitleTopAppBar
-import com.example.foodguru.ui.components.foodguruBottomNavBarScreens
-import com.example.foodguru.ui.theme.FoodguruTheme
+import com.example.foodguru.core.designsystem.components.AppLayout
+import com.example.foodguru.core.designsystem.components.BackTopAppBar
+import com.example.foodguru.core.designsystem.components.HomeNavScreen
+import com.example.foodguru.core.designsystem.components.MyRecipesNavScreen
+import com.example.foodguru.core.designsystem.components.ProfileNavScreen
+import com.example.foodguru.core.designsystem.components.SearchNavScreen
+import com.example.foodguru.core.designsystem.components.TitleTopAppBar
+import com.example.foodguru.core.designsystem.components.foodguruBottomNavBarScreens
+import com.example.foodguru.navigation.FoodguruNavHost
+import com.example.foodguru.navigation.SingleRecipe
+import com.example.foodguru.navigation.navigateSingleTopTo
+import com.example.foodguru.core.designsystem.theme.FoodguruTheme
 
 
 private const val TAG = "MyActivity"
