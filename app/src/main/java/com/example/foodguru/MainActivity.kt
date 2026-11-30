@@ -16,18 +16,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.foodguru.core.designsystem.components.AppLayout
-import com.example.foodguru.core.designsystem.components.BackTopAppBar
-import com.example.foodguru.core.designsystem.components.HomeNavScreen
-import com.example.foodguru.core.designsystem.components.MyRecipesNavScreen
-import com.example.foodguru.core.designsystem.components.ProfileNavScreen
-import com.example.foodguru.core.designsystem.components.SearchNavScreen
-import com.example.foodguru.core.designsystem.components.TitleTopAppBar
-import com.example.foodguru.core.designsystem.components.foodguruBottomNavBarScreens
+import com.example.foodguru.navigation.CreateRecipe
+import com.example.foodguru.ui.shared.AppLayout
+import com.example.foodguru.ui.shared.BackTopAppBar
+import com.example.foodguru.ui.shared.HomeNavScreen
+import com.example.foodguru.ui.shared.MyRecipesNavScreen
+import com.example.foodguru.ui.shared.ProfileNavScreen
+import com.example.foodguru.ui.shared.SearchNavScreen
+import com.example.foodguru.ui.shared.TitleTopAppBar
+import com.example.foodguru.ui.shared.foodguruBottomNavBarScreens
 import com.example.foodguru.navigation.FoodguruNavHost
 import com.example.foodguru.navigation.SingleRecipe
 import com.example.foodguru.navigation.navigateSingleTopTo
-import com.example.foodguru.core.designsystem.theme.FoodguruTheme
+import com.example.foodguru.ui.shared.CreateRecipeNavScreen
+import com.example.foodguru.ui.shared.allNavScreens
+import com.example.foodguru.ui.theme.FoodguruTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 
@@ -77,7 +80,7 @@ fun FoodguruApp() {
         val navController = rememberNavController()
         val currentBackStack by navController.currentBackStackEntryAsState()
         val currentDestination = currentBackStack?.destination
-        val currentNavScreen = foodguruBottomNavBarScreens.find { screen ->
+        val currentNavScreen = allNavScreens.find { screen ->
             currentDestination?.route == screen.route
         } ?: SearchNavScreen
 
@@ -115,11 +118,20 @@ fun FoodguruApp() {
                             onBackClicked = { navController.popBackStack() }
                         )
                     }
+                    CreateRecipeNavScreen.route -> {
+                        BackTopAppBar(
+                            title = CreateRecipeNavScreen.label,
+                            onBackClicked = { navController.popBackStack() }
+                        )
+                    }
                 }
             },
             currentNavScreen = currentNavScreen,
             onNavBarItemClick = { newNavScreen ->
                 navController.navigateSingleTopTo(newNavScreen.route)
+            },
+            onRecipeCreateClick = {
+                navController.navigateSingleTopTo(CreateRecipe.route)
             }
         ) {
             FoodguruNavHost(

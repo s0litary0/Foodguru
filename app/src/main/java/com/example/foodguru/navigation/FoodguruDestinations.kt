@@ -27,6 +27,10 @@ data object Profile : FoodguruDestination {
     override val route = "profile"
 }
 
+data object CreateRecipe : FoodguruDestination {
+    const val label = "Create local recipe"
+    override val route = "create-recipe"
+}
 
 data object SingleRecipe : FoodguruDestination {
     const val label = "Recipe details"
@@ -36,4 +40,10 @@ data object SingleRecipe : FoodguruDestination {
     val arguments = listOf(
         navArgument(recipeIdArg,) { type = NavType.LongType }
     )
+}
+
+
+data object Login : FoodguruDestination {
+    const val label = "Login"
+    override val route = "login"
 }

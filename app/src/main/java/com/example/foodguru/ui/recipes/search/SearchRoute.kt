@@ -1,0 +1,47 @@
+package com.example.foodguru.ui.recipes.search
+
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.foodguru.ui.shared.AppLoader
+import com.example.foodguru.ui.shared.ScreenLayout
+
+@Composable
+fun SearchRoute(
+    onRecipeClick: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: SearchViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    ScreenLayout(
+        modifier = modifier
+    ) {
+        when (val state = uiState) {
+            is SearchUiState.Loading -> {
+                AppLoader()
+            }
+
+            is SearchUiState.Error -> {
+                Text(text = state.message ?: "Unknown error")
+            }
+
+            is SearchUiState.Success -> {
+                SearchScreen(
+                    recipes = state.recipes,
+                    tags = state.tags,
+                    selectedTags = state.selectedTags,
+                    toggleTag = viewModel::toggleTag,
+                    onRecipeClick = onRecipeClick,
+                    textFieldState = viewModel.textFieldState,
+                    searchResults = state.searchResults,
+                    onSearch = { query -> viewModel.onSearch(query) },
+                    onRetry = viewModel::retry
+                )
+            }
+        }
+    }
+}

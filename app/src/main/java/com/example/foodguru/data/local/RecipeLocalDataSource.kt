@@ -1,7 +1,7 @@
 package com.example.foodguru.data.local
 
-import com.example.foodguru.core.database.dao.RecipeDao
-import com.example.foodguru.core.database.entities.RecipeEntity
+import com.example.foodguru.data.local.dao.RecipeDao
+import com.example.foodguru.data.local.entities.RecipeEntity
 import kotlinx.coroutines.flow.Flow
 
 
@@ -26,6 +26,10 @@ class RecipeLocalDataSource(
 
     suspend fun getRecipeById(id: Long): RecipeEntity {
         return recipeDao.getRecipeById(id)
+    }
+
+    suspend fun insertRecipe(recipe: RecipeEntity): Long {
+        return recipeDao.insertRecipe(recipe)
     }
 }
 

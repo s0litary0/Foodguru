@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "399387661603",
+    "project_id": "foodguru-76e84",
+    "storage_bucket": "foodguru-76e84.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:399387661603:android:ed34894c53e6e9a7b76896",
+        "android_client_info": {
+          "package_name": "com.example.foodguru"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDcnjESnVky1I_iXrhgF3nKh93zXxflwzU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,6 +1,7 @@
 package com.example.foodguru.data.remote.models
 
-import com.example.foodguru.core.database.entities.RecipeEntity
+import com.example.foodguru.data.enums.RecipeSource
+import com.example.foodguru.data.local.entities.RecipeEntity
 import kotlinx.serialization.Serializable
 
 
@@ -26,20 +27,21 @@ data class NetworkRecipe(
 
 
 fun NetworkRecipe.asEntity() = RecipeEntity(
-    id,
-    name,
-    ingredients,
-    instructions,
-    prepTimeMinutes,
-    cookTimeMinutes,
-    servings,
-    difficulty,
-    cuisine,
-    caloriesPerServing,
-    tags,
-    userId,
-    image,
-    rating,
-    reviewCount,
-    mealType
+    remoteId = id.toString(),
+    name = name,
+    ingredients = ingredients,
+    instructions = instructions,
+    prepTimeMinutes = prepTimeMinutes,
+    cookTimeMinutes = cookTimeMinutes,
+    servings = servings,
+    difficulty = difficulty,
+    cuisine = cuisine,
+    caloriesPerServing = caloriesPerServing,
+    tags = tags,
+    userId = userId,
+    image = image,
+    rating = rating,
+    reviewCount = reviewCount,
+    mealType = mealType,
+    source = RecipeSource.API
 )
