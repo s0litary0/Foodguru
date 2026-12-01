@@ -22,6 +22,9 @@ fun ProfileRoute(
             isLoading = uiState.isLoading,
             onSignOut = {
                 viewModel.signOut()
+            },
+            onEnableNotification = {
+                viewModel.saveFcmToken()
             }
         )
     }

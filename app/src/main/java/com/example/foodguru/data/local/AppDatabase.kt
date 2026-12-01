@@ -9,7 +9,7 @@ import com.example.foodguru.data.local.dao.RecipeDao
 import com.example.foodguru.data.local.entities.RecipeEntity
 
 
-@Database(entities = [RecipeEntity::class] , version = 2)
+@Database(entities = [RecipeEntity::class] , version = 5)
 @ColumnTypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
 

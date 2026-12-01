@@ -2,6 +2,7 @@ package com.example.foodguru.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.foodguru.data.remote.FcmTokenManager
 import com.example.foodguru.domain.model.AuthStatus
 import com.example.foodguru.domain.repository.AuthRepository
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
@@ -105,6 +106,7 @@ class AuthViewModel @Inject constructor(
             AuthUiState()
         }
     }
+
 }
 
 // Firebase exception mapping

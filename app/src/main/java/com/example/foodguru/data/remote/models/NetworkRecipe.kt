@@ -18,7 +18,7 @@ data class NetworkRecipe(
     val cuisine: String,
     val caloriesPerServing: Long,
     val tags: List<String>,
-    val userId: Long,
+    val userId: String,
     val image: String,
     val rating: Double,
     val reviewCount: Long,

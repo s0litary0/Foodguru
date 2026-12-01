@@ -38,6 +38,11 @@ fun CreateRecipeRoute(
         onCuisineChange = { cuisine -> viewModel.updateCuisine(cuisine) },
         onDifficultyChange = { difficulty -> viewModel.updateDifficulty(difficulty) },
         onSubmitClick = { viewModel.saveRecipe(onSuccess = onBackClick) },
-        modifier = modifier
+        onIngredientsChange = { ingredients -> viewModel.updateIngredients(ingredients) },
+        onAddIngredient = { viewModel.addIngredient()},
+        onInstructionsChange = { instructions -> viewModel.updateInstructions(instructions)},
+        onAddInstruction = { viewModel.addInstruction() },
+        onCaloriesChange = { calories -> viewModel.updateCalories(calories)},
+        modifier = modifier,
     )
 }

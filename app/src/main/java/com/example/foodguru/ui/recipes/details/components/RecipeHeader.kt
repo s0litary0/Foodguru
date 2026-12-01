@@ -17,7 +17,7 @@ import coil3.compose.AsyncImage
 fun RecipeHeader(
     image: String?,
     title: String,
-    calories: Long,
+    calories: Long?,
     modifier: Modifier = Modifier
 ) {
     Row(

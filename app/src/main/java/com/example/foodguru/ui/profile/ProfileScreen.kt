@@ -7,12 +7,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.foodguru.domain.model.User
+import com.example.foodguru.ui.profile.components.EnableNotificationsButton
 
 @Composable
 fun ProfileScreen(
     user: User?,
     isLoading: Boolean,
     onSignOut: () -> Unit,
+    onEnableNotification: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -73,6 +75,12 @@ fun ProfileScreen(
                         }
                     }
                 }
+
+                EnableNotificationsButton(
+                    onPermissionGranted = {
+                        onEnableNotification()
+                    }
+                )
 
                 Spacer(modifier = Modifier.weight(1f))
 

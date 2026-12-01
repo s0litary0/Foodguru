@@ -13,7 +13,7 @@ import com.example.foodguru.R
 
 @Composable
 fun RecipeIngredients(
-    ingredients: List<String>,
+    ingredients: List<String>?,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -29,7 +29,7 @@ fun RecipeIngredients(
             modifier = Modifier
                 .padding(8.dp)
         ) {
-            ingredients.forEachIndexed { index, ingredient ->
+            ingredients.orEmpty().forEachIndexed { index, ingredient ->
                 Text(
                     text = "${index + 1}. $ingredient",
                     style = MaterialTheme.typography.bodyLarge

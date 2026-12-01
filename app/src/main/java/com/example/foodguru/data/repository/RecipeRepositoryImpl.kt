@@ -3,8 +3,11 @@ package com.example.foodguru.data.repository
 import com.example.foodguru.data.local.entities.asExternalModel
 import com.example.foodguru.data.local.RecipeLocalDataSource
 import com.example.foodguru.data.local.entities.RecipeEntity
+import com.example.foodguru.data.local.entities.toFirestoreModel
+import com.example.foodguru.data.remote.FirestoreRecipeDataSource
 import com.example.foodguru.domain.model.Recipe
 import com.example.foodguru.data.remote.RecipeNetworkDataSource
+import com.example.foodguru.data.remote.models.FirestoreRecipe
 import com.example.foodguru.data.remote.models.asEntity
 import com.example.foodguru.domain.repository.RecipeRepository
 import com.example.foodguru.ui.recipes.search.Tag
@@ -20,23 +23,47 @@ import kotlin.collections.map
 class RecipeRepositoryImpl @Inject constructor (
     private val localDataSource: RecipeLocalDataSource,
     private val remoteDataSource: RecipeNetworkDataSource,
+    private val firestoreDataSource: FirestoreRecipeDataSource
 ): RecipeRepository {
 
+//    override suspend fun refreshRecipes(): Result<Unit> {
+////        return Result.success(Unit)
+//        try {
+//            //R1
+//            val remote = remoteDataSource.fetchRecipes()
+//            localDataSource.insertAllRecipes(
+//                remote.map { recipe ->
+//                    recipe.asEntity()
+//                }
+//            )
+//            return Result.success(Unit)
+//        } catch (e: CancellationException) {
+//            throw e
+//        } catch (e: Exception) {
+//            return Result.failure(e)
+//        }
+//    }
+
     override suspend fun refreshRecipes(): Result<Unit> {
-//        return Result.success(Unit)
-        try {
-            //R1
-            val remote = remoteDataSource.fetchRecipes()
-            localDataSource.insertAllRecipes(
-                remote.map { recipe ->
-                    recipe.asEntity()
-                }
-            )
-            return Result.success(Unit)
+        return try {
+            // Fetch API recipes
+            val apiRecipes = remoteDataSource.fetchRecipes()
+
+            // Fetch Firestore recipes
+            val firestoreRecipes = firestoreDataSource.getRecipes()
+
+            // Convert both to Room entities
+            val entities = apiRecipes.map { it.asEntity() } +
+                    firestoreRecipes.map { it.asEntity() }
+
+            // Save everything locally
+            localDataSource.insertAllRecipes(entities)
+
+            Result.success(Unit)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            return Result.failure(e)
+            Result.failure(e)
         }
     }
 
@@ -50,10 +77,11 @@ class RecipeRepositoryImpl @Inject constructor (
         localDataSource.observeAllRecipes()
             .map { list -> list.map { it.asExternalModel() } }
 
+
     override fun observeAllTags(): Flow<List<Tag>> =
-        observeAllRecipes().map { recipe ->
-            recipe
-                .flatMap { recipe -> recipe.tags }
+        observeAllRecipes().map { recipes ->
+            recipes
+                .flatMap { recipe -> recipe.tags ?: emptyList()}
                 .distinct()
                 .map { tag -> Tag(tag) }
         }
@@ -81,6 +109,7 @@ class RecipeRepositoryImpl @Inject constructor (
     }
 
     override suspend fun insertRecipe(recipe: RecipeEntity): Long {
+        firestoreDataSource.addRecipe(recipe.toFirestoreModel())
         return localDataSource.insertRecipe(recipe)
     }
 

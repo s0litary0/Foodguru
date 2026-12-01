@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.foodguru.data.enums.RecipeSource
 import com.example.foodguru.data.local.entities.RecipeEntity
+import com.example.foodguru.domain.repository.AuthRepository
 import com.example.foodguru.domain.repository.RecipeRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +20,8 @@ private const val TAG: String = "CreateRecipeViewModel"
 
 @HiltViewModel
 class CreateRecipeViewModel @Inject constructor(
-    private val recipeRepository: RecipeRepository
+    private val recipeRepository: RecipeRepository,
+    private val authRepository: AuthRepository
 ): ViewModel() {
 
     init {
@@ -82,13 +84,9 @@ class CreateRecipeViewModel @Inject constructor(
 
     // Ingredients
 
-    fun updateIngredient(index: Int, value: String) {
-        _uiState.update { state ->
-            state.copy(
-                ingredients = state.ingredients.toMutableList().apply {
-                    this[index] = value
-                }
-            )
+    fun updateIngredients(ingredients: List<String>) {
+        _uiState.update {
+            it.copy(ingredients = ingredients)
         }
     }
 
@@ -112,13 +110,9 @@ class CreateRecipeViewModel @Inject constructor(
 
     // Instructions
 
-    fun updateInstruction(index: Int, value: String) {
-        _uiState.update { state ->
-            state.copy(
-                instructions = state.instructions.toMutableList().apply {
-                    this[index] = value
-                }
-            )
+    fun updateInstructions(instructions: List<String>) {
+        _uiState.update {
+            it.copy(instructions = instructions)
         }
     }
 
@@ -179,13 +173,13 @@ class CreateRecipeViewModel @Inject constructor(
             tags = state.tags.split(",")
                 .map { it.trim() }
                 .filter { it.isNotEmpty() },
-            userId = null,
+            userId = authRepository.getCurrentUser()?.uid ?: "",
             image = state.imageUri,
             rating = 0.0,
             reviewCount = 0L,
             mealType = emptyList(),
             remoteId = null,
-            source = RecipeSource.LOCAL
+            source = RecipeSource.FIRESTORE
         )
 
         viewModelScope.launch {

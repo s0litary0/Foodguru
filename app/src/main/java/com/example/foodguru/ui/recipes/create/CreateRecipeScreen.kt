@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import com.example.foodguru.ui.recipes.create.components.RecipeCreationForm
 
 import com.example.foodguru.ui.shared.ImagePicker
+import com.example.foodguru.ui.shared.ScreenLayout
 
 private val PrimaryGreen = Color(0xFF135E4B)
 
@@ -19,15 +20,27 @@ fun CreateRecipeScreen(
     onDifficultyChange: (String) -> Unit,
     onSubmitClick: () -> Unit,
     onImageClick: () -> Unit,
+    onIngredientsChange: (List<String>) -> Unit,
+    onAddIngredient: () -> Unit,
+    onInstructionsChange: (List<String>) -> Unit,
+    onAddInstruction: () -> Unit,
+    onCaloriesChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    RecipeCreationForm(
-        uiState = uiState,
-        onNameChange = onNameChange,
-        onCuisineChange = onCuisineChange,
-        onDifficultyChange = onDifficultyChange,
-        onImageClick = onImageClick,
-        onSubmitClick = onSubmitClick,
-        modifier = modifier
-    )
+    ScreenLayout {
+        RecipeCreationForm(
+            uiState = uiState,
+            onNameChange = onNameChange,
+            onCuisineChange = onCuisineChange,
+            onDifficultyChange = onDifficultyChange,
+            onImageClick = onImageClick,
+            onSubmitClick = onSubmitClick,
+            onIngredientsChange = onIngredientsChange,
+            onAddIngredient = onAddIngredient,
+            onInstructionsChange = onInstructionsChange,
+            onAddInstruction = onAddInstruction,
+            onCaloriesChange = onCaloriesChange,
+            modifier = modifier,
+        )
+    }
 }

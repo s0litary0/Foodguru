@@ -2,6 +2,7 @@ package com.example.foodguru.domain.model
 
 import com.example.foodguru.data.enums.RecipeSource
 import com.example.foodguru.data.local.entities.RecipeEntity
+import com.example.foodguru.data.remote.models.FirestoreRecipe
 
 //domain
 data class Recipe(
@@ -9,18 +10,18 @@ data class Recipe(
     val name: String,
     val ingredients: List<String>,
     val instructions: List<String>,
-    val prepTimeMinutes: Long,
-    val cookTimeMinutes: Long,
-    val servings: Long,
+    val prepTimeMinutes: Long?,
+    val cookTimeMinutes: Long?,
+    val servings: Long?,
     val difficulty: String,
-    val cuisine: String,
-    val caloriesPerServing: Long,
+    val cuisine: String?,
+    val caloriesPerServing: Long?,
     val tags: List<String>,
-    val userId: Long?,
+    val userId: String,
     val image: String?,
-    val rating: Double,
+    val rating: Double?,
     val reviewCount: Long,
-    val mealType: List<String>,
+    val mealType: List<String>?,
 )
 
 fun Recipe.asEntity(): RecipeEntity = RecipeEntity(
@@ -41,3 +42,4 @@ fun Recipe.asEntity(): RecipeEntity = RecipeEntity(
     mealType = mealType,
     source = RecipeSource.LOCAL
 )
+

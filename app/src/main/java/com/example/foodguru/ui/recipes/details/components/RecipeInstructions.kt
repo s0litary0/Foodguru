@@ -12,7 +12,7 @@ import com.example.foodguru.R
 
 @Composable
 fun RecipeInstructions(
-    instructions: List<String>,
+    instructions: List<String>?,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -28,7 +28,7 @@ fun RecipeInstructions(
             modifier = Modifier
                 .padding(8.dp)
         ) {
-            instructions.forEachIndexed { index, instruction ->
+            instructions.orEmpty().forEachIndexed { index, instruction ->
                 Text(
                     text = "${index + 1}. $instruction",
                     style = MaterialTheme.typography.bodyLarge
