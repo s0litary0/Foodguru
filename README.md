@@ -75,3 +75,94 @@ To build and run app, follow these steps:
 1. Open Android Studio
 2. Connect android device with debugging mode activated, or create a virtual device.
 3. Click build app button
+
+## Final exam version
+
+### Demo video
+
+Demo video: ![Demo](./design/docs/demo.mp4)
+
+### Libraries
+- AndroidX Core KTX
+- Jetpack Compose UI
+- Material 3
+- Compose Material Icons Extended
+- Compose BOM
+- Activity Compose
+- Lifecycle Runtime KTX
+- Lifecycle ViewModel KTX
+- Lifecycle ViewModel Compose
+- Navigation Compose
+- Navigation 3 Runtime
+- Navigation 3 UI
+- Room 3 Runtime
+- Room 3 Compiler
+- DataStore
+- DataStore Preferences
+- Coil Compose
+- Coil Network OkHttp
+- Retrofit
+- Retrofit Gson Converter
+- OkHttp
+- OkHttp Logging Interceptor
+- Kotlinx Serialization JSON
+- Kotlin Coroutines Play Services
+- Hilt Android
+- Hilt Android Compiler
+- Hilt Lifecycle ViewModel Compose
+- Firebase Authentication
+- Firebase Firestore
+- Firebase Storage
+- Firebase Cloud Messaging
+- Firebase Analytics
+- JUnit
+- AndroidX JUnit
+- Espresso
+- Compose UI Test
+
+
+### Architecture diagram
+Same as in App architecture section
+
+![project_tree.png](design/architecture/project_tree.png)
+
+
+### Updated UI Screens
+
+| Home                                   | Search                                   | Profile                                   | Create form                                     | Details                                          | Settings                                   |
+|----------------------------------------|------------------------------------------|-------------------------------------------|-------------------------------------------------|--------------------------------------------------|--------------------------------------------|
+| ![](./design/screens/updated/home.jpg) | ![](./design/screens/updated/search.jpg) | ![](./design/screens/updated/profile.jpg) | ![](./design/screens/updated/create_recipe.jpg) | ![](./design/screens/updated/recipe_details.jpg) | ![](./design/screens/updated/settings.jpg) |
+
+
+### Functional Requirements 
+
+| ID    | Functionality                                                  | Where Implemented                                                                            |
+|-------|----------------------------------------------------------------|----------------------------------------------------------------------------------------------|
+| FN-1  | APK installation and crash-free main flow                      | `MainActivity.kt`, `AndroidManifest.xml`                                                     |
+| FN-2  | Full CRUD on main data                                         | `RecipeDao.kt`, `RecipeEntity.kt`, `RecipeRepositoryImpl.kt`, Create/Edit/Details ViewModels |
+| FN-3  | Navigation Compose with at least 4 screens and route arguments | `FoodGuruNavHost.kt`, `Screen.kt`, `RecipeDetailsRoute.kt`                                   |
+| FN-4  | REST API using Retrofit and JSON parsing                       | `RecipeApi.kt`, `NetworkRecipe.kt`, `RecipeMapper.kt`, `NetworkModule.kt`                    |
+| FN-5  | Loading, Empty, Error and Retry states                         | Search and recipe screen UI states, ViewModels and Screens                                   |
+| FN-6  | Room database with Entity, DAO and Flow                        | `RecipeEntity.kt`, `RecipeDao.kt`, `FoodGuruDatabase.kt`                                     |
+| FN-7  | Persistent user settings using DataStore or SharedPreferences  | `SettingsDataStore.kt`, `SettingsRepository.kt`, `ProfileViewModel.kt`                       |
+| FN-8  | API caching in Room and offline data access                    | `RecipeRepositoryImpl.kt`, `RecipeDao.kt`, `RecipeApi.kt`                                    |
+| FN-9  | Lifecycle-aware state preservation and rememberSaveable        | Create/Search ViewModels, CreateRecipeScreen.kt                                              |
+| FN-10 | Coroutines with viewModelScope and appropriate dispatchers     | Create/Search ViewModels, `RecipeRepositoryImpl.kt`                                          |
+| FN-11 | Flow to StateFlow conversion and exception handling            | Search ViewModel, `RecipeRepositoryImpl.kt`                                                  |
+| FN-12 | Device feature with runtime permission handling                | `ImagePicker.kt`, `AndroidManifest.xml`, permission-handling UI                              |
+| FN-13 | Firebase Authentication with persistent sessions               | `FirebaseAuthDataSource.kt`, `AuthRepositoryImpl.kt`, `AuthViewModel.kt`                     |
+| FN-14 | Firestore user data storage and owner-only security rules      | `FirestoreRecipeDataSource.kt`, `RecipeRepositoryImpl.kt`, `firestore.rules`                 |
+| UI-1  | Jetpack Compose UI fundamentals                                | `presentation/` screens and components                                                       |
+| UI-2  | LazyColumn/LazyRow with stable keys, Scaffold and TopAppBar    | Search and Saved Recipes screens                                                             |
+| UI-3  | Custom Material 3 theme and typography                         | `Color.kt`, `Theme.kt`, `Type.kt`                                                            |
+| UI-4  | Consistent design system, shared components, app name and icon | `presentation/shared/`, `presentation/theme/`, `strings.xml`, `mipmap/`                      |
+| UI-5  | Functional dark theme                                          | `Theme.kt`, `Color.kt`, Compose screens                                                      |
+| UI-6  | Portrait and landscape support                                 | Compose screens in `presentation/`                                                           |
+| UI-7  | Accessibility and touch target compliance                      | Compose screens and shared components                                                        |
+| UI-8  | Form validation, keyboard types, Snackbar and empty states     | CreateRecipeScreen.kt, CreateRecipeViewModel.kt, shared components                           |
+| UI-9  | Meaningful Compose animations and screen transitions           | Compose screens, `FoodGuruNavHost.kt`                                                        |
+| UI-10 | Correct Compose state management and state hoisting            | Compose screens, components and ViewModels                                                   |
+| CQ-1  | Idiomatic Kotlin and structured UI state                       | `domain/model/`, `presentation/`, `data/`                                                    |
+| CQ-2  | Null safety without unsafe assertions                          | `data/`, `domain/`, `presentation/`                                                          |
+| CQ-3  | Clean architecture, naming and single responsibility           | `data/`, `domain/`, `presentation/`                                                          |
+| CQ-4  | Lint compliance, no dead code and localized strings            | `app/src/main/`, `strings.xml`, `app/build.gradle.kts`                                       |
