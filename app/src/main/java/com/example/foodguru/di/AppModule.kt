@@ -4,7 +4,7 @@ import android.content.Context
 import com.example.foodguru.data.local.AppDatabase
 import com.example.foodguru.data.local.dao.RecipeDao
 import com.example.foodguru.data.local.RecipeLocalDataSource
-import com.example.foodguru.data.remote.FirebaseAuthDataSource
+import com.example.foodguru.data.remote.firebase.FirebaseAuthDataSource
 import com.example.foodguru.data.remote.RecipeNetworkDataSource
 import com.example.foodguru.data.remote.api.RecipesApiService
 import com.google.firebase.auth.FirebaseAuth
@@ -37,10 +37,12 @@ object AppModule {
     @Provides
     @Singleton
     fun provideRecipeLocalDataSource(
-        recipeDao: RecipeDao
+        recipeDao: RecipeDao,
+        firebaseAuth: FirebaseAuth
     ): RecipeLocalDataSource {
         return RecipeLocalDataSource(
-            recipeDao
+            recipeDao,
+            firebaseAuth
         )
     }
 

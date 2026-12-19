@@ -1,13 +1,9 @@
 package com.example.foodguru.data.repository
 
-import com.example.foodguru.data.remote.FcmTokenManager
-import com.example.foodguru.data.remote.FirebaseAuthDataSource
+import com.example.foodguru.data.remote.firebase.FirebaseAuthDataSource
 import com.example.foodguru.domain.model.User
 import com.example.foodguru.domain.repository.AuthRepository
-import com.google.firebase.auth.FirebaseAuth
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
 import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(

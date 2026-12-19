@@ -1,5 +1,6 @@
 package com.example.foodguru.navigation
 
+import SettingsRoute
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -14,14 +15,16 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.foodguru.domain.model.AuthStatus
-import com.example.foodguru.ui.auth.AuthViewModel
-import com.example.foodguru.ui.auth.AuthRoute
-import com.example.foodguru.ui.recipes.details.RecipeDetailsRoute
-import com.example.foodguru.ui.home.HomeRoute
-import com.example.foodguru.ui.profile.ProfileRoute
-import com.example.foodguru.ui.recipes.create.CreateRecipeRoute
-import com.example.foodguru.ui.recipes.search.SearchRoute
-import com.example.foodguru.ui.shared.AppLoader
+import com.example.foodguru.presentation.auth.AuthViewModel
+import com.example.foodguru.presentation.auth.AuthRoute
+import com.example.foodguru.presentation.recipes.details.RecipeDetailsRoute
+import com.example.foodguru.presentation.home.HomeRoute
+import com.example.foodguru.presentation.profile.ProfileRoute
+import com.example.foodguru.presentation.recipes.create.CreateRecipeRoute
+import com.example.foodguru.presentation.recipes.edit.EditRecipeRoute
+import com.example.foodguru.presentation.recipes.my.MyRecipesRoute
+import com.example.foodguru.presentation.recipes.search.SearchRoute
+import com.example.foodguru.presentation.shared.AppLoader
 
 
 @Composable
@@ -76,7 +79,28 @@ fun FoodguruNavHost(
                     slideOutHorizontally { it } + fadeOut()
                 }
             ) {
-                // Your existing authenticated destinations
+                composable(
+                    route = "edit_recipe/{remoteId}"
+                ) { backStackEntry ->
+
+                    val remoteId = backStackEntry.arguments
+                        ?.getString("remoteId")
+                        ?: return@composable
+
+                    EditRecipeRoute(
+                        remoteId = remoteId,
+                        onBackClick = {
+                            navController.popBackStack()
+                        },
+                        onEditSuccess = {
+                            navController.navigate(MyRecipes.route)
+                        }
+                    )
+                }
+
+                composable(route = Settings.route) {
+                    SettingsRoute()
+                }
 
                 composable(route = Home.route) {
                     HomeRoute(
@@ -102,14 +126,20 @@ fun FoodguruNavHost(
                 }
 
                 composable(route = MyRecipes.route) {
-                    // MyRecipesRoute()
+                     MyRecipesRoute(
+                         onRecipeClick = { recipeId ->
+                             navController.navigateToSingleRecipe(recipeId)
+                         }
+                     )
                 }
 
                 composable(
                     route = SingleRecipe.routeWithArgs,
                     arguments = SingleRecipe.arguments
                 ) {
-                    RecipeDetailsRoute()
+                    RecipeDetailsRoute(
+                        onEditClick = { remoteId -> navController.navigate("edit_recipe/${remoteId}") }
+                    )
                 }
 
                 composable(route = CreateRecipe.route) {
@@ -135,5 +165,11 @@ fun NavHostController.navigateSingleTopTo(route: String) =
     }
 
 private fun NavHostController.navigateToSingleRecipe(recipeId: Long) {
-    this.navigateSingleTopTo(route = "${SingleRecipe.route}/$recipeId")
+    this.navigate("${SingleRecipe.route}/$recipeId") {
+        launchSingleTop = true
+
+        popUpTo(SingleRecipe.routeWithArgs) {
+            inclusive = true
+        }
+    }
 }

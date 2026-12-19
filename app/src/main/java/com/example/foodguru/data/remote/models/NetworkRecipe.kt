@@ -1,6 +1,6 @@
 package com.example.foodguru.data.remote.models
 
-import com.example.foodguru.data.enums.RecipeSource
+import com.example.foodguru.domain.model.RecipeSource
 import com.example.foodguru.data.local.entities.RecipeEntity
 import kotlinx.serialization.Serializable
 
@@ -16,7 +16,7 @@ data class NetworkRecipe(
     val servings: Long,
     val difficulty: String,
     val cuisine: String,
-    val caloriesPerServing: Long,
+    val caloriesPerServing: Double?,
     val tags: List<String>,
     val userId: String,
     val image: String,

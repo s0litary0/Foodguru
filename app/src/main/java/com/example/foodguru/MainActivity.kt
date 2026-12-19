@@ -6,6 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -14,23 +17,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.foodguru.navigation.CreateRecipe
-import com.example.foodguru.ui.shared.AppLayout
-import com.example.foodguru.ui.shared.BackTopAppBar
-import com.example.foodguru.ui.shared.HomeNavScreen
-import com.example.foodguru.ui.shared.MyRecipesNavScreen
-import com.example.foodguru.ui.shared.ProfileNavScreen
-import com.example.foodguru.ui.shared.SearchNavScreen
-import com.example.foodguru.ui.shared.TitleTopAppBar
-import com.example.foodguru.ui.shared.foodguruBottomNavBarScreens
+import com.example.foodguru.presentation.shared.AppLayout
+import com.example.foodguru.presentation.shared.BackTopAppBar
+import com.example.foodguru.presentation.shared.HomeNavScreen
+import com.example.foodguru.presentation.shared.MyRecipesNavScreen
+import com.example.foodguru.presentation.shared.ProfileNavScreen
+import com.example.foodguru.presentation.shared.SearchNavScreen
+import com.example.foodguru.presentation.shared.TitleTopAppBar
 import com.example.foodguru.navigation.FoodguruNavHost
 import com.example.foodguru.navigation.SingleRecipe
 import com.example.foodguru.navigation.navigateSingleTopTo
-import com.example.foodguru.ui.shared.CreateRecipeNavScreen
-import com.example.foodguru.ui.shared.allNavScreens
-import com.example.foodguru.ui.theme.FoodguruTheme
+import com.example.foodguru.presentation.settings.SettingsViewModel
+import com.example.foodguru.presentation.shared.CreateRecipeNavScreen
+import com.example.foodguru.presentation.shared.EditRecipeNavScreen
+import com.example.foodguru.presentation.shared.SettingsNavScreen
+import com.example.foodguru.presentation.shared.allNavScreens
+import com.example.foodguru.presentation.theme.FoodguruTheme
+import com.example.foodguru.presentation.theme.onBackgroundDark
 import dagger.hilt.android.AndroidEntryPoint
 
 
@@ -75,8 +83,15 @@ class MainActivity : ComponentActivity() {
 
 
 @Composable
-fun FoodguruApp() {
-    FoodguruTheme {
+fun FoodguruApp(
+    settingsViewModel: SettingsViewModel = hiltViewModel()
+) {
+    val theme by settingsViewModel.theme.collectAsStateWithLifecycle()
+
+
+    FoodguruTheme(
+        appTheme = theme
+    ) {
         val navController = rememberNavController()
         val currentBackStack by navController.currentBackStackEntryAsState()
         val currentDestination = currentBackStack?.destination
@@ -92,11 +107,12 @@ fun FoodguruApp() {
                             title = HomeNavScreen.label,
                             navigationIcon = {
                                 IconButton(
-                                    onClick = {},
+                                    onClick = { navController.navigateSingleTopTo(SettingsNavScreen.route) },
                                     modifier = Modifier.size(40.dp)
                                 ) {
                                     Icon(
-                                        painter = painterResource(R.drawable.settings_32px),
+                                        imageVector = Icons.Filled.Settings,
+                                        modifier = Modifier.size(32.dp),
                                         contentDescription = stringResource(R.string.settings)
                                     )
                                 }
@@ -110,7 +126,24 @@ fun FoodguruApp() {
                         TitleTopAppBar(title = MyRecipesNavScreen.label)
                     }
                     ProfileNavScreen.route -> {
-                        TitleTopAppBar(title = ProfileNavScreen.label)
+                        TitleTopAppBar(
+                            title = ProfileNavScreen.label,
+                            navigationIcon = {
+                                IconButton(
+                                    onClick = { navController.navigateSingleTopTo(SettingsNavScreen.route) },
+                                    modifier = Modifier.size(40.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Settings,
+                                        modifier = Modifier.size(32.dp),
+                                        contentDescription = stringResource(R.string.settings)
+                                    )
+                                }
+                            }
+                        )
+                    }
+                    SettingsNavScreen.route -> {
+                        TitleTopAppBar(title = SettingsNavScreen.label)
                     }
                     SingleRecipe.routeWithArgs -> {
                         BackTopAppBar(
@@ -122,6 +155,12 @@ fun FoodguruApp() {
                         BackTopAppBar(
                             title = CreateRecipeNavScreen.label,
                             onBackClicked = { navController.popBackStack() }
+                        )
+                    }
+                    EditRecipeNavScreen.route -> {
+                        BackTopAppBar(
+                            title = EditRecipeNavScreen.label,
+                            onBackClicked = { navController.navigate(MyRecipesNavScreen.route)}
                         )
                     }
                 }

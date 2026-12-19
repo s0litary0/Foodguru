@@ -1,14 +1,14 @@
 package com.example.foodguru.data.remote.models
 
-import com.example.foodguru.data.enums.RecipeSource
+import com.example.foodguru.domain.model.RecipeSource
 import com.example.foodguru.data.local.entities.RecipeEntity
+import com.example.foodguru.domain.model.Recipe
 import com.google.firebase.firestore.DocumentId
 
 
 data class FirestoreRecipe(
     @DocumentId
     val id: String = "",
-
     val ownerId: String = "",
     val name: String = "",
     val ingredients: List<String> = emptyList(),
@@ -16,7 +16,7 @@ data class FirestoreRecipe(
     val cuisine: String? = null,
     val difficulty: String = "",
     val image: String? = null,
-    val caloriesPerServing: Long? = null,
+    val caloriesPerServing: Double? = null,
     val tags: List<String> = emptyList()
 )
 

@@ -1,7 +1,7 @@
 package com.example.foodguru.data.local
 
 import androidx.room3.ColumnTypeConverter
-import com.example.foodguru.data.enums.RecipeSource
+import com.example.foodguru.domain.model.RecipeSource
 import kotlinx.serialization.json.Json
 
 

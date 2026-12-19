@@ -4,12 +4,31 @@ import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
-import com.example.foodguru.data.enums.RecipeSource
+import com.example.foodguru.domain.model.RecipeSource
 import com.example.foodguru.data.remote.models.FirestoreRecipe
 import com.example.foodguru.domain.model.Recipe
 import kotlinx.serialization.Serializable
 
 
+fun RecipeEntity.asExternalModel() = Recipe(
+    id,
+    remoteId ?: "",
+    name,
+    ingredients,
+    instructions,
+    prepTimeMinutes,
+    cookTimeMinutes,
+    servings,
+    difficulty,
+    cuisine,
+    caloriesPerServing,
+    tags,
+    userId,
+    image,
+    rating,
+    reviewCount,
+    mealType
+)
 @Serializable
 @Entity(
     tableName = "recipes",
@@ -27,58 +46,43 @@ data class RecipeEntity(
     val name: String,
 
     @ColumnInfo(defaultValue = "'[]'")
-    val ingredients: List<String>,
+    val ingredients: List<String> = emptyList(),
 
     @ColumnInfo(defaultValue = "'[]'")
-    val instructions: List<String>,
+    val instructions: List<String> = emptyList(),
 
     @ColumnInfo(name = "prep_time_minutes")
-    val prepTimeMinutes: Long?,
+    val prepTimeMinutes: Long? = null,
 
     @ColumnInfo(name = "cook_time_minutes")
-    val cookTimeMinutes: Long?,
+    val cookTimeMinutes: Long? = null,
 
-    val servings: Long?,
-    val difficulty: String,
-    val cuisine: String?,
+    val servings: Long? = null,
+
+    val difficulty: String = "Easy",
+
+    val cuisine: String? = null,
 
     @ColumnInfo(name = "calories_per_serving")
-    val caloriesPerServing: Long?,
+    val caloriesPerServing: Double? = null,
 
     @ColumnInfo(defaultValue = "'[]'")
-    val tags: List<String>,
+    val tags: List<String> = emptyList(),
 
     @ColumnInfo(name = "user_id", defaultValue = "")
-    val userId: String,
+    val userId: String? = "",
 
-    val image: String?,
+    val image: String? = null,
 
-    val rating: Double?,
+    val rating: Double? = null,
+
     @ColumnInfo(name = "review_count", defaultValue = "0")
-    val reviewCount: Long,
+    val reviewCount: Long = 0,
 
     @ColumnInfo(name = "meal_type", defaultValue = "'[]'")
-    val mealType: List<String>?,
+    val mealType: List<String>? = emptyList(),
 
-    val source: RecipeSource
-)
-fun RecipeEntity.asExternalModel() = Recipe(
-    id,
-    name,
-    ingredients,
-    instructions,
-    prepTimeMinutes,
-    cookTimeMinutes,
-    servings,
-    difficulty,
-    cuisine,
-    caloriesPerServing,
-    tags,
-    userId,
-    image,
-    rating,
-    reviewCount,
-    mealType
+    val source: RecipeSource = RecipeSource.LOCAL
 )
 
 fun RecipeEntity.toFirestoreModel() = FirestoreRecipe(
@@ -88,6 +92,7 @@ fun RecipeEntity.toFirestoreModel() = FirestoreRecipe(
     cuisine = cuisine,
     difficulty = difficulty,
     image = image,
-    caloriesPerServing = caloriesPerServing?.toLong(),
-    tags = tags
+    caloriesPerServing = caloriesPerServing,
+    tags = tags,
+    ownerId = userId ?: ""
 )
