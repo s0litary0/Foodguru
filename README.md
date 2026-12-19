@@ -80,7 +80,7 @@ To build and run app, follow these steps:
 
 ### Demo video
 
-Demo video: ![Demo](./design/docs/demo.mp4)
+[Download Demo Video](./design/docs/demo.mp4)
 
 ### Libraries
 - AndroidX Core KTX
